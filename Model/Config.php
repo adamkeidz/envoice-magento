@@ -8,7 +8,7 @@ use Magento\Store\Model\ScopeInterface;
 
 class Config
 {
-    public const MODULE_VERSION = '1.1.4';
+    public const MODULE_VERSION = '1.1.5';
 
     /**
      * @param ScopeConfigInterface $scopeConfig

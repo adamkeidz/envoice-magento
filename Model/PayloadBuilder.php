@@ -35,7 +35,9 @@ class PayloadBuilder
                 if ($qty <= 0) {
                     continue;
                 }
-                $net = (float) $line->getRowTotal() - (float) $line->getDiscountAmount();
+                // With prices entered including tax, the discount holds tax too; Magento keeps that part apart.
+                $net = (float) $line->getRowTotal() - (float) $line->getDiscountAmount()
+                    + (float) $line->getDiscountTaxCompensationAmount();
                 $items[] = [
                     'name' => mb_substr((string) $line->getName(), 0, 300),
                     'quantity' => $qty,
@@ -45,13 +47,15 @@ class PayloadBuilder
             }
         }
 
-        $shipping = (float) $order->getShippingAmount() - (float) $order->getShippingDiscountAmount();
+        $shipping = (float) $order->getShippingAmount() - (float) $order->getShippingDiscountAmount()
+            + (float) $order->getShippingDiscountTaxCompensationAmount();
         if ($shipping > 0) {
             $items[] = [
                 'name' => mb_substr((string) ($order->getShippingDescription() ?: 'Shipping'), 0, 300),
                 'quantity' => 1,
                 'unitPrice' => round($shipping, 4),
-                'taxRate' => round((float) $order->getShippingTaxAmount() / (float) $order->getShippingAmount() * 100, 2),
+                // Magento works the tax out on the discounted amount.
+                'taxRate' => round((float) $order->getShippingTaxAmount() / $shipping * 100, 2),
             ];
         }
 
