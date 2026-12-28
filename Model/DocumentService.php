@@ -82,6 +82,8 @@ class DocumentService
         if (in_array($current, self::LIVE_STATUSES, true)) {
             return 'Already ' . $current . '.';
         }
+        // envoice answers by the shop's plan: filing by itself is not on every one.
+        $source = $mode === 'auto' ? 'auto' : 'manual';
         if ($mode === 'auto') {
             $decision = $this->autoDecision($order, $document);
             if (isset($decision['skip'])) {
@@ -99,6 +101,7 @@ class DocumentService
             if ($buyer) {
                 $body['buyer'] = $buyer;
             }
+            $body['source'] = $source;
             $res = $this->api->post('/submit', $body, $token);
         }
         if (!$res['ok']) {
